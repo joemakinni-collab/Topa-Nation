@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topa Nation — Admin</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink: '#000000',
+          paper: '#FFFFFF',
+          line: '#D9D9D9',
+          swatch: '#E5E5E5',
+          sale: '#F94C43',
+          badge: '#1C1B1B',
+          gold: '#C9A227',
+        },
+        fontFamily: {
+          sans: ['Montserrat', 'sans-serif'],
+        },
+      }
+    }
+  }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="supabase-config.js"></script>
+
+<style>
+  body { font-family: 'Montserrat', sans-serif; }
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+  }
+  .btn-primary {
+    background: #000; color: #fff;
+    transition: background 0.2s ease;
+  }
+  .btn-primary:hover { background: #C9A227; }
+  .btn-primary:disabled { background: #999; cursor: not-allowed; }
+  .field-input {
+    border: 1px solid #D9D9D9;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    width: 100%;
+  }
+  .field-input:focus { border-color: #000; }
+  table { border-collapse: collapse; }
+  th, td { border-bottom: 1px solid #D9D9D9; padding: 0.6rem 0.75rem; text-align: left; vertical-align: middle; }
+  th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(0,0,0,0.55); font-weight: 700; }
+</style>
+</head>
+<body class="antialiased bg-white text-black">
+
+<!-- ============ LOGIN VIEW ============ -->
+<div id="loginView" class="min-h-screen flex items-center justify-center px-5">
+  <form id="loginForm" class="w-full max-w-sm border border-line p-8">
+    <h1 class="font-extrabold uppercase tracking-tight text-2xl mb-1">Topa Nation</h1>
+    <p class="text-sm text-black/60 mb-6">Sign in to manage products.</p>
+
+    <label class="block text-xs font-semibold uppercase tracking-wide mb-1" for="loginEmail">Email</label>
+    <input id="loginEmail" type="email" required autocomplete="username" class="field-input mb-4">
+
+    <label class="block text-xs font-semibold uppercase tracking-wide mb-1" for="loginPassword">Password</label>
+    <input id="loginPassword" type="password" required autocomplete="current-password" class="field-input mb-4">
+
+    <p id="loginError" class="text-sale text-sm mb-4 hidden"></p>
+
+    <button type="submit" id="loginSubmit" class="btn-primary w-full py-3 text-sm font-bold uppercase tracking-wide">Sign in</button>
+  </form>
+</div>
+
+<!-- ============ DASHBOARD VIEW ============ -->
+<div id="dashboardView" class="hidden">
+  <header class="sticky top-0 z-10 bg-white border-b border-line">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+      <h1 class="font-extrabold uppercase tracking-tight text-lg">Topa Nation — Admin</h1>
+      <button id="logoutBtn" class="text-xs font-bold uppercase tracking-wide border-b border-black pb-0.5 hover:text-gold hover:border-gold transition-colors">Sign out</button>
+    </div>
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 flex items-center gap-6 h-11 border-t border-line">
+      <button id="tabProductsBtn" type="button" class="tab-btn text-xs font-bold uppercase tracking-wide h-full border-b-2 border-black">Products</button>
+      <button id="tabOrdersBtn" type="button" class="tab-btn text-xs font-bold uppercase tracking-wide h-full border-b-2 border-transparent text-black/50">Orders</button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-5 sm:px-8 py-10">
+
+  <div id="productsView">
+
+    <!-- Add / Edit form -->
+    <section class="border border-line p-6 mb-10">
+      <h2 id="formTitle" class="font-bold uppercase tracking-tight text-base mb-5">Add a product</h2>
+      <form id="productForm" class="grid sm:grid-cols-2 gap-5">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1" for="pName">Name</label>
+          <input id="pName" type="text" required placeholder="Washed Daddy." class="field-input">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1" for="pSection">Section</label>
+          <select id="pSection" required class="field-input">
+            <option value="originals">Originals</option>
+            <option value="just-landed">Just Landed</option>
+            <option value="build-your-own">Build Your Own</option>
+            <option value="essentials">Essentials</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1" for="pPrice">Price (KSh)</label>
+          <input id="pPrice" type="number" min="0" step="1" required placeholder="4900" class="field-input">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1" for="pSalePrice">Sale price (KSh, optional)</label>
+          <input id="pSalePrice" type="number" min="0" step="1" placeholder="Leave blank if not on sale" class="field-input">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1" for="pBadge">Badge (optional)</label>
+          <input id="pBadge" type="text" placeholder="New, Build Your Own, etc." class="field-input">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1" for="pColors">Swatch colors (optional)</label>
+          <input id="pColors" type="text" placeholder="#1a1a1a, #64748b, #fca5a5" class="field-input">
+          <p class="text-xs text-black/50 mt-1">Comma-separated hex colors, shown as dots on the product card.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1" for="pDiscoverUrl">"Discover Collection" link (optional)</label>
+          <input id="pDiscoverUrl" type="text" placeholder="#" class="field-input">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1" for="pSortOrder">Sort order</label>
+          <input id="pSortOrder" type="number" step="1" value="0" class="field-input">
+          <p class="text-xs text-black/50 mt-1">Lower numbers show first within the section.</p>
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1" for="pImage">Product image</label>
+          <input id="pImage" type="file" accept="image/*" class="field-input">
+          <p id="pImageCurrent" class="text-xs text-black/50 mt-1 hidden">Current image will be kept unless you choose a new file.</p>
+        </div>
+
+        <div class="sm:col-span-2 flex items-center gap-2">
+          <input id="pActive" type="checkbox" checked class="w-4 h-4">
+          <label for="pActive" class="text-sm">Visible on the storefront</label>
+        </div>
+
+        <p id="formError" class="sm:col-span-2 text-sale text-sm hidden"></p>
+
+        <div class="sm:col-span-2 flex items-center gap-4">
+          <button type="submit" id="formSubmit" class="btn-primary px-8 py-3 text-sm font-bold uppercase tracking-wide">Add product</button>
+          <button type="button" id="formCancel" class="hidden text-xs font-bold uppercase tracking-wide border-b border-black pb-0.5 hover:text-gold hover:border-gold transition-colors">Cancel edit</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Product list -->
+    <section>
+      <h2 class="font-bold uppercase tracking-tight text-base mb-5">All products</h2>
+      <p id="listEmpty" class="text-sm text-black/60 hidden">No products yet — add your first one above.</p>
+      <p id="listError" class="text-sale text-sm hidden"></p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm" id="productTable">
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Name</th>
+              <th>Section</th>
+              <th>Price</th>
+              <th>Visible</th>
+              <th>Sort</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="productTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <div id="ordersView" class="hidden">
+    <section>
+      <h2 class="font-bold uppercase tracking-tight text-base mb-5">All orders</h2>
+      <p id="ordersEmpty" class="text-sm text-black/60 hidden">No orders yet.</p>
+      <p id="ordersError" class="text-sale text-sm hidden"></p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm" id="ordersTable">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Date</th>
+              <th>Customer</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Payment</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  </main>
+</div>
+
+<script>
+  const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+
+  const loginView = document.getElementById('loginView');
+  const dashboardView = document.getElementById('dashboardView');
+  const loginForm = document.getElementById('loginForm');
+  const loginError = document.getElementById('loginError');
+  const loginSubmit = document.getElementById('loginSubmit');
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  const productForm = document.getElementById('productForm');
+  const formTitle = document.getElementById('formTitle');
+  const formSubmit = document.getElementById('formSubmit');
+  const formCancel = document.getElementById('formCancel');
+  const formError = document.getElementById('formError');
+  const pImageCurrent = document.getElementById('pImageCurrent');
+
+  const productTableBody = document.getElementById('productTableBody');
+  const listEmpty = document.getElementById('listEmpty');
+  const listError = document.getElementById('listError');
+
+  let editingId = null;
+  let editingImageUrl = null;
+
+  function showError(el, message) {
+    el.textContent = message;
+    el.classList.remove('hidden');
+  }
+  function hideError(el) {
+    el.classList.add('hidden');
+  }
+
+  async function refreshView() {
+    const { data } = await sb.auth.getSession();
+    if (data.session) {
+      loginView.classList.add('hidden');
+      dashboardView.classList.remove('hidden');
+      loadProducts();
+    } else {
+      dashboardView.classList.add('hidden');
+      loginView.classList.remove('hidden');
+    }
+  }
+
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideError(loginError);
+    loginSubmit.disabled = true;
+    loginSubmit.textContent = 'Signing in…';
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    loginSubmit.disabled = false;
+    loginSubmit.textContent = 'Sign in';
+    if (error) {
+      showError(loginError, "Couldn't sign in — check your email and password.");
+      return;
+    }
+    refreshView();
+  });
+
+  logoutBtn.addEventListener('click', async () => {
+    await sb.auth.signOut();
+    refreshView();
+  });
+
+  function resetForm() {
+    productForm.reset();
+    document.getElementById('pActive').checked = true;
+    editingId = null;
+    editingImageUrl = null;
+    formTitle.textContent = 'Add a product';
+    formSubmit.textContent = 'Add product';
+    formCancel.classList.add('hidden');
+    pImageCurrent.classList.add('hidden');
+    hideError(formError);
+  }
+
+  formCancel.addEventListener('click', resetForm);
+
+  function startEdit(product) {
+    editingId = product.id;
+    editingImageUrl = product.image_url;
+    document.getElementById('pName').value = product.name || '';
+    document.getElementById('pSection').value = product.section;
+    document.getElementById('pPrice').value = product.price;
+    document.getElementById('pSalePrice').value = product.sale_price ?? '';
+    document.getElementById('pBadge').value = product.badge || '';
+    document.getElementById('pColors').value = (product.colors || []).join(', ');
+    document.getElementById('pDiscoverUrl').value = product.discover_url || '';
+    document.getElementById('pSortOrder').value = product.sort_order ?? 0;
+    document.getElementById('pActive').checked = !!product.is_active;
+    document.getElementById('pImage').value = '';
+    pImageCurrent.classList.toggle('hidden', !product.image_url);
+    formTitle.textContent = 'Edit product';
+    formSubmit.textContent = 'Save changes';
+    formCancel.classList.remove('hidden');
+    hideError(formError);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function uploadImageIfAny() {
+    const fileInput = document.getElementById('pImage');
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return editingImageUrl || null;
+
+    const path = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.\-]/g, '_')}`;
+    const { error: uploadError } = await sb.storage.from('product-images').upload(path, file);
+    if (uploadError) throw new Error("Couldn't upload the image — try a different file.");
+    const { data } = sb.storage.from('product-images').getPublicUrl(path);
+    return data.publicUrl;
+  }
+
+  productForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideError(formError);
+    formSubmit.disabled = true;
+
+    try {
+      const imageUrl = await uploadImageIfAny();
+
+      const salePriceRaw = document.getElementById('pSalePrice').value;
+      const colorsRaw = document.getElementById('pColors').value;
+
+      const payload = {
+        name: document.getElementById('pName').value.trim(),
+        section: document.getElementById('pSection').value,
+        price: parseInt(document.getElementById('pPrice').value, 10),
+        sale_price: salePriceRaw ? parseInt(salePriceRaw, 10) : null,
+        badge: document.getElementById('pBadge').value.trim() || null,
+        colors: colorsRaw ? colorsRaw.split(',').map(c => c.trim()).filter(Boolean) : [],
+        image_url: imageUrl,
+        discover_url: document.getElementById('pDiscoverUrl').value.trim() || null,
+        sort_order: parseInt(document.getElementById('pSortOrder').value, 10) || 0,
+        is_active: document.getElementById('pActive').checked,
+      };
+
+      let saveError;
+      if (editingId) {
+        ({ error: saveError } = await sb.from('products').update(payload).eq('id', editingId));
+      } else {
+        ({ error: saveError } = await sb.from('products').insert(payload));
+      }
+      if (saveError) throw new Error("Couldn't save this product — try again.");
+
+      resetForm();
+      loadProducts();
+    } catch (err) {
+      showError(formError, err.message || "Something went wrong — try again.");
+    } finally {
+      formSubmit.disabled = false;
+    }
+  });
+
+  async function toggleActive(product) {
+    const { error } = await sb.from('products').update({ is_active: !product.is_active }).eq('id', product.id);
+    if (error) {
+      showError(listError, "Couldn't update visibility — try again.");
+      return;
+    }
+    loadProducts();
+  }
+
+  async function deleteProduct(product) {
+    if (!confirm(`Delete "${product.name}"? This can't be undone.`)) return;
+    const { error } = await sb.from('products').delete().eq('id', product.id);
+    if (error) {
+      showError(listError, "Couldn't delete this product — try again.");
+      return;
+    }
+    if (editingId === product.id) resetForm();
+    loadProducts();
+  }
+
+  const SECTION_LABELS = {
+    'originals': 'Originals',
+    'just-landed': 'Just Landed',
+    'build-your-own': 'Build Your Own',
+    'essentials': 'Essentials',
+  };
+
+  function renderRow(product) {
+    const tr = document.createElement('tr');
+
+    const priceLabel = product.sale_price
+      ? `KSh${product.sale_price.toLocaleString()} (was KSh${product.price.toLocaleString()})`
+      : `KSh${product.price.toLocaleString()}`;
+
+    tr.innerHTML = `
+      <td>${product.image_url ? `<img src="${product.image_url}" alt="" class="w-12 h-12 object-cover">` : '<span class="text-black/30 text-xs">None</span>'}</td>
+      <td class="font-semibold">${product.name}</td>
+      <td>${SECTION_LABELS[product.section] || product.section}</td>
+      <td>${priceLabel}</td>
+      <td></td>
+      <td>${product.sort_order}</td>
+      <td class="whitespace-nowrap"></td>
+    `;
+
+    const visibleCell = tr.children[4];
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'text-xs font-bold uppercase tracking-wide px-2 py-1 border ' + (product.is_active ? 'border-black' : 'border-line text-black/40');
+    toggleBtn.textContent = product.is_active ? 'Visible' : 'Hidden';
+    toggleBtn.addEventListener('click', () => toggleActive(product));
+    visibleCell.appendChild(toggleBtn);
+
+    const actionsCell = tr.children[6];
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'text-xs font-bold uppercase tracking-wide border-b border-black pb-0.5 hover:text-gold hover:border-gold transition-colors mr-4';
+    editBtn.textContent = 'Edit';
+    editBtn.addEventListener('click', () => startEdit(product));
+
+    const deleteBtn = document.createElement('button');
+    deleteBtn.type = 'button';
+    deleteBtn.className = 'text-xs font-bold uppercase tracking-wide text-sale border-b border-sale pb-0.5';
+    deleteBtn.textContent = 'Delete';
+    deleteBtn.addEventListener('click', () => deleteProduct(product));
+
+    actionsCell.appendChild(editBtn);
+    actionsCell.appendChild(deleteBtn);
+
+    return tr;
+  }
+
+  async function loadProducts() {
+    hideError(listError);
+    const { data, error } = await sb
+      .from('products')
+      .select('*')
+      .order('section', { ascending: true })
+      .order('sort_order', { ascending: true });
+
+    if (error) {
+      showError(listError, "Couldn't load products — refresh to try again.");
+      return;
+    }
+
+    productTableBody.innerHTML = '';
+    if (!data || data.length === 0) {
+      listEmpty.classList.remove('hidden');
+      return;
+    }
+    listEmpty.classList.add('hidden');
+    data.forEach(product => productTableBody.appendChild(renderRow(product)));
+  }
+
+  // ---------- Tabs ----------
+  const tabProductsBtn = document.getElementById('tabProductsBtn');
+  const tabOrdersBtn = document.getElementById('tabOrdersBtn');
+  const productsView = document.getElementById('productsView');
+  const ordersView = document.getElementById('ordersView');
+
+  function setActiveTab(tab) {
+    const isProducts = tab === 'products';
+    productsView.classList.toggle('hidden', !isProducts);
+    ordersView.classList.toggle('hidden', isProducts);
+    tabProductsBtn.classList.toggle('border-black', isProducts);
+    tabProductsBtn.classList.toggle('border-transparent', !isProducts);
+    tabProductsBtn.classList.toggle('text-black/50', !isProducts);
+    tabOrdersBtn.classList.toggle('border-black', !isProducts);
+    tabOrdersBtn.classList.toggle('border-transparent', isProducts);
+    tabOrdersBtn.classList.toggle('text-black/50', isProducts);
+    if (!isProducts) loadOrders();
+  }
+  tabProductsBtn.addEventListener('click', () => setActiveTab('products'));
+  tabOrdersBtn.addEventListener('click', () => setActiveTab('orders'));
+
+  // ---------- Orders ----------
+  const ordersTableBody = document.getElementById('ordersTableBody');
+  const ordersEmpty = document.getElementById('ordersEmpty');
+  const ordersError = document.getElementById('ordersError');
+
+  const ORDER_STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
+  const PAYMENT_BADGE = {
+    paid: 'border-black',
+    unpaid: 'border-line text-black/40',
+    failed: 'border-sale text-sale',
+  };
+
+  function formatDate(iso) {
+    return new Date(iso).toLocaleString('en-KE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function renderOrderRow(order) {
+    const customer = order.customers || {};
+    const items = order.order_items || [];
+    const itemsSummary = items.map(i => `${i.quantity}× ${i.product_name}`).join(', ');
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td></td>
+      <td class="whitespace-nowrap">${formatDate(order.created_at)}</td>
+      <td>
+        <div class="font-semibold">${customer.name || 'Unknown'}</div>
+        <div class="text-xs text-black/50">${customer.phone || ''}</div>
+      </td>
+      <td class="max-w-xs">${itemsSummary}</td>
+      <td class="whitespace-nowrap">KSh${Number(order.total).toLocaleString()}</td>
+      <td></td>
+      <td></td>
+    `;
+
+    const expandCell = tr.children[0];
+    const expandBtn = document.createElement('button');
+    expandBtn.type = 'button';
+    expandBtn.className = 'text-black/40 hover:text-black';
+    expandBtn.textContent = '▸';
+    expandCell.appendChild(expandBtn);
+
+    const paymentCell = tr.children[5];
+    const paymentBadge = document.createElement('span');
+    paymentBadge.className = 'text-xs font-bold uppercase tracking-wide px-2 py-1 border ' + (PAYMENT_BADGE[order.payment_status] || 'border-line');
+    paymentBadge.textContent = order.payment_status;
+    paymentCell.appendChild(paymentBadge);
+
+    const statusCell = tr.children[6];
+    const statusSelect = document.createElement('select');
+    statusSelect.className = 'field-input py-1';
+    ORDER_STATUSES.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s;
+      opt.textContent = s.charAt(0).toUpperCase() + s.slice(1);
+      if (s === order.status) opt.selected = true;
+      statusSelect.appendChild(opt);
+    });
+    statusSelect.addEventListener('change', async () => {
+      const { error } = await sb.from('orders').update({ status: statusSelect.value }).eq('id', order.id);
+      if (error) showError(ordersError, "Couldn't update order status — try again.");
+    });
+    statusCell.appendChild(statusSelect);
+
+    const detailRow = document.createElement('tr');
+    detailRow.className = 'hidden bg-swatch/40';
+    const detailCell = document.createElement('td');
+    detailCell.colSpan = 7;
+    detailCell.className = 'text-xs text-black/70 px-3 py-3';
+    detailCell.innerHTML = `
+      <p class="mb-1"><span class="font-semibold">Email:</span> ${customer.email || '—'}</p>
+      <p class="mb-1"><span class="font-semibold">Address:</span> ${order.shipping_address || '—'}</p>
+      <p class="mb-1"><span class="font-semibold">Notes:</span> ${order.notes || '—'}</p>
+      <p class="mb-1"><span class="font-semibold">M-Pesa receipt:</span> ${order.mpesa_receipt_number || '—'}</p>
+      <ul class="list-disc pl-5 mt-2">
+        ${items.map(i => `<li>${i.quantity}× ${i.product_name} — KSh${Number(i.unit_price).toLocaleString()}</li>`).join('')}
+      </ul>
+    `;
+    detailRow.appendChild(detailCell);
+
+    expandBtn.addEventListener('click', () => {
+      const isOpen = !detailRow.classList.contains('hidden');
+      detailRow.classList.toggle('hidden', isOpen);
+      expandBtn.textContent = isOpen ? '▸' : '▾';
+    });
+
+    return [tr, detailRow];
+  }
+
+  async function loadOrders() {
+    hideError(ordersError);
+    const { data, error } = await sb
+      .from('orders')
+      .select('*, customers(name, phone, email, address), order_items(*)')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      showError(ordersError, "Couldn't load orders — refresh to try again.");
+      return;
+    }
+
+    ordersTableBody.innerHTML = '';
+    if (!data || data.length === 0) {
+      ordersEmpty.classList.remove('hidden');
+      return;
+    }
+    ordersEmpty.classList.add('hidden');
+    data.forEach(order => renderOrderRow(order).forEach(row => ordersTableBody.appendChild(row)));
+  }
+
+  sb.auth.onAuthStateChange(() => refreshView());
+  refreshView();
+</script>
+
+</body>
+</html>

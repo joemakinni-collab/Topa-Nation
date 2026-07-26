@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topa Nation — Correct Fits Only</title>
+<meta name="description" content="Topa Nation: premium headwear for those who set the trend. Exclusive caps, custom builds, and everyday essentials. Correct fits only.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Fraunces:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink: '#000000',
+          paper: '#FFFFFF',
+          line: '#D9D9D9',
+          swatch: '#E5E5E5',
+          sale: '#F94C43',
+          badge: '#1C1B1B',
+          gold: '#C9A227',
+        },
+        fontFamily: {
+          sans: ['Montserrat', 'sans-serif'],
+          serif: ['Fraunces', 'serif'],
+        },
+      }
+    }
+  }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="supabase-config.js"></script>
+
+<style>
+  :root { color-scheme: light; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Montserrat', sans-serif;
+    color: #000;
+    background: #fff;
+    letter-spacing: 0;
+  }
+
+  /* ---------- Carousel ---------- */
+  .carousel {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .carousel::-webkit-scrollbar { display: none; }
+  .carousel > * {
+    scroll-snap-align: start;
+    flex: 0 0 auto;
+  }
+
+  .carousel-arrow {
+    transition: opacity 0.2s ease, background 0.2s ease;
+  }
+  .carousel-arrow:hover { background: rgba(0,0,0,0.06); }
+
+  /* ---------- Press marquee ---------- */
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 30s linear infinite;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ---------- Product card hover ---------- */
+  .product-card .product-img {
+    transition: transform 0.5s cubic-bezier(0.16,1,0.3,1);
+  }
+  .product-card:hover .product-img {
+    transform: scale(1.03);
+  }
+
+  .add-btn {
+    transition: transform 0.2s ease;
+  }
+  .add-btn:hover { transform: scale(1.15); }
+
+  /* ---------- Swatch dots ---------- */
+  .swatch-dot {
+    width: 20px; height: 20px;
+    border: 1px solid rgba(0,0,0,0.15);
+  }
+  .swatch-dot.is-active { outline: 1px solid #C9A227; outline-offset: 2px; }
+
+  /* ---------- Logo ---------- */
+  .logo-mono {
+    filter: brightness(0);
+  }
+
+  /* ---------- Discover links ---------- */
+  .discover-link {
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+  .discover-link:hover {
+    color: #C9A227;
+    border-color: #C9A227;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    transition: background 0.25s ease, color 0.25s ease, transform 0.2s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+  }
+
+  /* ---------- Reveal ---------- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1);
+  }
+  .reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track { animation: none !important; }
+    .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body class="antialiased">
+
+<!-- ============ HEADER ============ -->
+<header class="sticky top-0 z-40 bg-white">
+  <div class="max-w-[1600px] mx-auto px-5 sm:px-8 h-16 md:h-[70px] flex items-center justify-between gap-6">
+    <a href="#top" class="flex items-center shrink-0">
+      <img src="brand%20assets/toppa_nation_logo-removebg-preview.png" alt="Topa Nation" class="logo-mono h-11 md:h-14 w-auto">
+    </a>
+
+    <nav class="hidden md:flex items-center gap-8 text-sm font-semibold uppercase tracking-[0.08em]">
+      <a href="#top" class="hover:text-gold transition-colors">Home</a>
+      <div class="relative group">
+        <a href="#originals-shop" class="flex items-center gap-1 py-6 hover:text-gold transition-colors">
+          Shop
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+        </a>
+        <div class="absolute left-0 top-full hidden group-hover:flex group-focus-within:flex flex-col bg-white border border-line min-w-[200px] py-2 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.2)]">
+          <a href="#originals-shop" class="px-5 py-3 normal-case font-medium tracking-normal hover:text-gold hover:bg-swatch/60 transition-colors">Best Sellers</a>
+          <a href="#essentials" class="px-5 py-3 normal-case font-medium tracking-normal hover:text-gold hover:bg-swatch/60 transition-colors">Bucket Hats</a>
+          <a href="#essentials" class="px-5 py-3 normal-case font-medium tracking-normal hover:text-gold hover:bg-swatch/60 transition-colors">Beanies</a>
+          <a href="#build" class="px-5 py-3 normal-case font-medium tracking-normal hover:text-gold hover:bg-swatch/60 transition-colors">Custom</a>
+        </div>
+      </div>
+      <a href="#join" class="hover:text-gold transition-colors">Contact</a>
+      <a href="#essentials" class="hover:text-gold transition-colors">Merchandise</a>
+    </nav>
+
+    <div class="flex items-center gap-5 md:gap-6">
+      <button aria-label="Search" class="hover:opacity-60 transition-opacity">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <button id="cartBtn" aria-label="Cart" class="relative hover:opacity-60 transition-opacity">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span id="cartCount" class="hidden absolute -top-1.5 -right-1.5 bg-black text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+      </button>
+      <button id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu" class="md:hidden flex flex-col items-end justify-center gap-1.5 w-6">
+        <span class="block w-6 h-px bg-black"></span>
+        <span class="block w-6 h-px bg-black"></span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobileMenu" class="hidden md:hidden border-t border-line bg-white px-5 py-6 flex flex-col gap-1 text-sm tracking-[0.08em] uppercase font-medium">
+    <a href="#top" class="py-2 hover:text-gold transition-colors">Home</a>
+    <a href="#originals-shop" class="py-2 hover:text-gold transition-colors">Shop</a>
+    <a href="#originals-shop" class="py-2 pl-4 normal-case font-normal text-black/60 hover:text-gold transition-colors">Best Sellers</a>
+    <a href="#essentials" class="py-2 pl-4 normal-case font-normal text-black/60 hover:text-gold transition-colors">Bucket Hats</a>
+    <a href="#essentials" class="py-2 pl-4 normal-case font-normal text-black/60 hover:text-gold transition-colors">Beanies</a>
+    <a href="#build" class="py-2 pl-4 normal-case font-normal text-black/60 hover:text-gold transition-colors">Custom</a>
+    <a href="#join" class="py-2 hover:text-gold transition-colors">Contact</a>
+    <a href="#essentials" class="py-2 hover:text-gold transition-colors">Merchandise</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO: THE ORIGINALS ============ -->
+  <section id="originals" class="relative h-[92vh] min-h-[560px] flex items-end justify-center pb-16 overflow-hidden">
+    <picture>
+      <source media="(min-width: 768px)" srcset="brand%20assets/hero%20section.png">
+      <img src="brand%20assets/landing%20page.jpeg" alt="Topa Nation founder in a black TOPA NATION hoodie, framed by a halo of trucker caps laid out above him" class="absolute inset-0 w-full h-full object-cover">
+    </picture>
+    <div class="absolute inset-0 bg-gradient-to-t from-black/35 via-black/0 to-black/0"></div>
+    <div class="reveal relative z-10 text-center text-white px-5">
+      <h1 class="font-extrabold uppercase tracking-tight text-[15vw] sm:text-7xl md:text-8xl leading-[0.9] mb-6">Correct Fits Only</h1>
+      <a href="#originals-shop" class="btn inline-block bg-black/55 hover:bg-black/75 text-white text-base px-8 py-3">Shop Now</a>
+    </div>
+  </section>
+
+  <!-- ============ CAROUSEL: ORIGINALS ============ -->
+  <section id="originals-shop" class="relative">
+    <button class="carousel-arrow hidden md:flex absolute left-2 top-[35%] z-10 w-9 h-9 items-center justify-center text-2xl text-black/40" onclick="scrollCarousel('carousel-originals',-1)" aria-label="Previous">&#8249;</button>
+    <button class="carousel-arrow hidden md:flex absolute right-2 top-[35%] z-10 w-9 h-9 items-center justify-center text-2xl text-black/40" onclick="scrollCarousel('carousel-originals',1)" aria-label="Next">&#8250;</button>
+
+    <div id="carousel-originals" class="carousel"></div>
+  </section>
+
+  <!-- ============ HERO: JUST LANDED ============ -->
+  <section class="relative h-[85vh] min-h-[520px] flex items-end justify-center pb-16 overflow-hidden mt-14">
+    <img src="brand%20assets/just%20laned.jpeg" alt="Flat lay grid of fifteen new Topa Nation trucker caps and snapbacks with embroidered logos and patches" class="absolute inset-0 w-full h-full object-cover">
+    <div class="absolute inset-0 bg-gradient-to-t from-black/30 via-black/0 to-black/0"></div>
+    <div class="reveal relative z-10 text-center text-white px-5">
+      <p class="text-sm sm:text-base mb-2">Setting a new standard</p>
+      <h2 class="font-extrabold uppercase tracking-tight text-[13vw] sm:text-6xl md:text-7xl leading-[0.9] mb-6">Just Landed</h2>
+      <a href="#" class="btn inline-block bg-black/55 hover:bg-black/75 text-white text-xs font-bold uppercase tracking-[0.15em] px-8 py-3.5">New Arrivals</a>
+    </div>
+  </section>
+
+  <!-- ============ CAROUSEL: JUST LANDED ============ -->
+  <section class="relative">
+    <button class="carousel-arrow hidden md:flex absolute left-2 top-[35%] z-10 w-9 h-9 items-center justify-center text-2xl text-black/40" onclick="scrollCarousel('carousel-landed',-1)" aria-label="Previous">&#8249;</button>
+    <button class="carousel-arrow hidden md:flex absolute right-2 top-[35%] z-10 w-9 h-9 items-center justify-center text-2xl text-black/40" onclick="scrollCarousel('carousel-landed',1)" aria-label="Next">&#8250;</button>
+
+    <div id="carousel-landed" class="carousel"></div>
+  </section>
+
+  <!-- ============ HERO: BUILD YOUR OWN ============ -->
+  <section id="build" class="relative h-[80vh] min-h-[480px] flex items-end justify-center pb-16 overflow-hidden mt-14">
+    <img src="brand%20assets/build%20your%20own.jpeg" alt="Three men wearing black TOPA NATION hoodies and cream Lost Calf Brand trucker caps, sitting on a rooftop ledge with the city skyline behind them" class="absolute inset-0 w-full h-full object-cover">
+    <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-black/5 to-black/0"></div>
+    <div class="reveal relative z-10 text-center text-white px-5">
+      <p class="text-sm sm:text-base mb-2">Personalised caps</p>
+      <h2 class="font-extrabold uppercase tracking-tight text-[13vw] sm:text-6xl md:text-7xl leading-[0.9] mb-6">Build Your Own</h2>
+      <a href="#" class="btn inline-block bg-black hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-[0.15em] px-8 py-3.5">Customise</a>
+    </div>
+  </section>
+
+  <!-- ============ CAROUSEL: BUILD YOUR OWN ============ -->
+  <section class="relative">
+    <button class="carousel-arrow hidden md:flex absolute left-2 top-[35%] z-10 w-9 h-9 items-center justify-center text-2xl text-black/40" onclick="scrollCarousel('carousel-build',-1)" aria-label="Previous">&#8249;</button>
+    <button class="carousel-arrow hidden md:flex absolute right-2 top-[35%] z-10 w-9 h-9 items-center justify-center text-2xl text-black/40" onclick="scrollCarousel('carousel-build',1)" aria-label="Next">&#8250;</button>
+
+    <div id="carousel-build" class="carousel"></div>
+  </section>
+
+  <!-- ============ HERO: THE ESSENTIALS ============ -->
+  <section id="essentials" class="relative h-[90vh] min-h-[560px] flex items-end justify-center pb-16 overflow-hidden mt-14">
+    <img src="brand%20assets/the%20essential.jpeg" alt="Three women wearing black TOPA NATION hoodies and grey trucker caps on a rooftop with the city skyline behind them" class="absolute inset-0 w-full h-full object-cover">
+    <div class="absolute inset-0 bg-gradient-to-t from-black/30 via-black/0 to-black/0"></div>
+    <div class="reveal relative z-10 text-center text-white px-5">
+      <p class="text-sm sm:text-base mb-2">Staples built for every fit</p>
+      <h2 class="font-extrabold uppercase tracking-tight text-[13vw] sm:text-6xl md:text-7xl leading-[0.9] mb-6">The Essentials</h2>
+      <a href="#" class="btn inline-block bg-black/55 hover:bg-black/75 text-white text-xs font-bold uppercase tracking-[0.15em] px-8 py-3.5">Shop Now</a>
+    </div>
+  </section>
+
+  <!-- ============ CAROUSEL: ESSENTIALS ============ -->
+  <section class="relative">
+    <button class="carousel-arrow hidden md:flex absolute left-2 top-[35%] z-10 w-9 h-9 items-center justify-center text-2xl text-black/40" onclick="scrollCarousel('carousel-essentials',-1)" aria-label="Previous">&#8249;</button>
+    <button class="carousel-arrow hidden md:flex absolute right-2 top-[35%] z-10 w-9 h-9 items-center justify-center text-2xl text-black/40" onclick="scrollCarousel('carousel-essentials',1)" aria-label="Next">&#8250;</button>
+
+    <div id="carousel-essentials" class="carousel"></div>
+  </section>
+
+  <!-- ============ STATEMENTS / ICONS / CUSTOM ============ -->
+  <section id="statements" class="relative mt-14">
+    <div class="relative h-[70vh] min-h-[420px] overflow-hidden">
+      <img src="https://placehold.co/1600x1000/1a1a1a/1a1a1a?text=%20" alt="Vintage white sedan parked in a lot, woman wearing a maroon cap leaning against it" class="absolute inset-0 w-full h-full object-cover">
+      <div class="absolute inset-0 bg-black/25"></div>
+      <div class="reveal absolute inset-0 flex flex-col items-center justify-center text-center text-white px-5">
+        <p class="text-xs tracking-[0.3em] uppercase mb-4">Explore Collections</p>
+        <h2 class="font-serif italic text-5xl sm:text-6xl md:text-7xl leading-[1.05]">Statements</h2>
+        <h2 class="font-serif italic font-light text-5xl sm:text-6xl md:text-7xl leading-[1.05] text-white/70">Icons</h2>
+        <h2 class="font-serif italic font-light text-5xl sm:text-6xl md:text-7xl leading-[1.05] text-white/50 mb-6">Custom</h2>
+        <a href="#" class="discover-link inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.15em] border-b border-white pb-1">&rarr; Discover</a>
+      </div>
+    </div>
+    <div class="h-[70vh] min-h-[420px] overflow-hidden">
+      <img src="https://placehold.co/1600x1000/1e3a1e/1e3a1e?text=%20" alt="Green vintage car with a man in black seated against the rear wheel wearing a black cap" class="w-full h-full object-cover">
+    </div>
+    <div class="h-[70vh] min-h-[420px] overflow-hidden">
+      <img src="https://placehold.co/1600x1000/6b1f1f/6b1f1f?text=%20" alt="Red vintage car, close-up of a chrome door handle and denim cap" class="w-full h-full object-cover">
+    </div>
+  </section>
+
+  <!-- ============ LIFESTYLE BAND ============ -->
+  <section class="relative h-[70vh] min-h-[420px] overflow-hidden">
+    <img src="https://placehold.co/1600x1000/6b1f1f/6b1f1f?text=%20" alt="Woman crouched beside a red vintage car wearing a denim cap, golden hour light" class="absolute inset-0 w-full h-full object-cover">
+  </section>
+
+  <!-- ============ PRESS LOGOS ============ -->
+  <section class="border-t border-line py-9 overflow-hidden" aria-label="Featured in">
+    <div class="marquee-track items-center gap-16 text-lg sm:text-xl font-semibold tracking-tight">
+      <span class="flex items-center gap-16 pr-16 shrink-0">
+        <span class="font-serif italic">Vogue</span>
+        <span>THE GLOSS</span>
+        <span class="font-serif">THE TIMES</span>
+        <span class="font-serif italic">SL MAN.</span>
+        <span class="font-serif">The Guardian</span>
+        <span>SHEERLUXE</span>
+      </span>
+      <span class="flex items-center gap-16 pr-16 shrink-0" aria-hidden="true">
+        <span class="font-serif italic">Vogue</span>
+        <span>THE GLOSS</span>
+        <span class="font-serif">THE TIMES</span>
+        <span class="font-serif italic">SL MAN.</span>
+        <span class="font-serif">The Guardian</span>
+        <span>SHEERLUXE</span>
+      </span>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer id="join" class="px-5 sm:px-8 py-14">
+  <div class="max-w-[1600px] mx-auto grid md:grid-cols-[1.4fr_1fr_1fr] gap-10 md:gap-16">
+    <div>
+      <img src="brand%20assets/toppa_nation_logo-removebg-preview.png" alt="Topa Nation" class="logo-mono h-7 w-auto mb-2">
+      <p class="text-gold text-xs font-bold tracking-[0.3em] uppercase mb-5">Correct Fits Only</p>
+      <h2 class="font-extrabold uppercase text-lg tracking-tight mb-4">Join The Nation</h2>
+      <div class="flex items-center gap-4 mb-6">
+        <a href="https://facebook.com" aria-label="Facebook" class="hover:opacity-60"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V8c0-.9.25-1.5 1.55-1.5H17V3.7C16.7 3.65 15.7 3.5 14.5 3.5c-2.5 0-4.2 1.5-4.2 4.3v2.1H7.6V13h2.7v8h3.2Z"/></svg></a>
+        <a href="https://instagram.com" aria-label="Instagram" class="hover:opacity-60"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1"/></svg></a>
+        <a href="https://pinterest.com" aria-label="Pinterest" class="hover:opacity-60"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.2 2.6 7.8 6.28 9.27-.09-.79-.16-2 .03-2.86.18-.78 1.16-4.97 1.16-4.97s-.3-.6-.3-1.48c0-1.39.8-2.43 1.8-2.43.85 0 1.26.64 1.26 1.4 0 .85-.55 2.13-.83 3.31-.24 1 .5 1.81 1.48 1.81 1.78 0 3.15-1.88 3.15-4.58 0-2.4-1.72-4.07-4.18-4.07-2.85 0-4.52 2.13-4.52 4.34 0 .86.33 1.78.75 2.28a.3.3 0 0 1 .07.29c-.08.32-.25 1-.29 1.15-.05.19-.15.24-.35.14-1.32-.6-2.14-2.5-2.14-4.03 0-3.28 2.38-6.29 6.87-6.29 3.6 0 6.4 2.57 6.4 6 0 3.58-2.26 6.46-5.39 6.46-1.05 0-2.04-.55-2.38-1.19l-.65 2.46c-.23.9-.87 2.03-1.3 2.71.98.3 2.02.47 3.1.47 5.52 0 10-4.48 10-10S17.52 2 12 2Z"/></svg></a>
+        <a href="https://youtube.com" aria-label="YouTube" class="hover:opacity-60"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12s0-3.4-.43-5a2.8 2.8 0 0 0-2-2C17.9 4.5 12 4.5 12 4.5s-5.9 0-7.57.5a2.8 2.8 0 0 0-2 2C2 8.6 2 12 2 12s0 3.4.43 5a2.8 2.8 0 0 0 2 2c1.67.5 7.57.5 7.57.5s5.9 0 7.57-.5a2.8 2.8 0 0 0 2-2c.43-1.6.43-5 .43-5Zm-12 3V9l5.2 3-5.2 3Z"/></svg></a>
+        <a href="https://tiktok.com" aria-label="TikTok" class="hover:opacity-60"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 2h-3.3v13.7a2.7 2.7 0 1 1-2-2.6v-3.4a6.1 6.1 0 1 0 5.3 6V9.1a7.8 7.8 0 0 0 4.4 1.4V7.2a4.5 4.5 0 0 1-4.4-4.4V2Z"/></svg></a>
+      </div>
+      <p class="text-sm mb-4 max-w-xs">Sign up to unlock exclusive offers reserved for our community*</p>
+      <form class="max-w-xs" onsubmit="return false">
+        <label for="email" class="sr-only">Email address</label>
+        <div class="flex items-center border-b border-black pb-2">
+          <input id="email" type="email" required placeholder="user-email@gmail.com" class="flex-1 outline-none text-sm placeholder:text-black/50 bg-transparent">
+          <button type="submit" aria-label="Subscribe" class="text-lg">&rarr;</button>
+        </div>
+      </form>
+    </div>
+
+    <div>
+      <h3 class="font-bold text-sm uppercase tracking-[0.08em] mb-4">Support</h3>
+      <ul class="space-y-3 text-sm text-black/70">
+        <li><a href="#" class="hover:text-black">Help Center</a></li>
+        <li><a href="#" class="hover:text-black">Contact Us</a></li>
+        <li><a href="#" class="hover:text-black">Returns</a></li>
+        <li><a href="#" class="hover:text-black">Wholesale</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h3 class="font-bold text-sm uppercase tracking-[0.08em] mb-4">Company</h3>
+      <ul class="space-y-3 text-sm text-black/70">
+        <li><a href="#" class="hover:text-black">Sustainability</a></li>
+        <li><a href="#" class="hover:text-black">Our Story</a></li>
+        <li><a href="#" class="hover:text-black">Reviews</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="max-w-[1600px] mx-auto mt-10">
+    <div class="border border-line rounded-md p-5 max-w-sm">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="text-green-600 font-bold text-lg">&#9733;&#9733;&#9733;&#9733;</span><span class="text-line font-bold text-lg">&#9733;</span>
+      </div>
+      <p class="text-sm mb-3">TrustScore <span class="font-bold">4.6</span> <a href="#" class="underline">2,335 reviews</a></p>
+      <span class="inline-flex items-center gap-1.5 bg-green-100 text-green-800 text-xs font-semibold px-3 py-1.5 rounded-full">&#128737; Verified Company</span>
+    </div>
+  </div>
+
+  <div class="max-w-[1600px] mx-auto mt-10 pt-6 border-t border-line text-xs text-black/50">
+    &copy; 2026 Topa Nation. All rights reserved.
+  </div>
+</footer>
+
+<!-- ============ CART DRAWER ============ -->
+<div id="cartOverlay" class="hidden fixed inset-0 bg-black/40 z-50"></div>
+<aside id="cartDrawer" class="fixed top-0 right-0 h-full w-full sm:w-[420px] bg-white z-50 translate-x-full transition-transform duration-300 ease-out flex flex-col">
+  <div class="flex items-center justify-between px-6 h-16 border-b border-line shrink-0">
+    <h2 class="font-extrabold uppercase tracking-tight text-lg">Your Cart</h2>
+    <button id="cartCloseBtn" aria-label="Close cart" class="text-2xl leading-none hover:opacity-60">&times;</button>
+  </div>
+  <div id="cartItems" class="flex-1 overflow-y-auto px-6"></div>
+  <p id="cartEmpty" class="hidden flex-1 items-center justify-center px-6 text-sm text-black/50">Your cart is empty.</p>
+  <div id="cartFooter" class="hidden border-t border-line px-6 py-5 shrink-0">
+    <div class="flex items-center justify-between mb-4 text-sm font-bold uppercase tracking-wide">
+      <span>Subtotal</span>
+      <span id="cartSubtotal">KSh0</span>
+    </div>
+    <button id="checkoutOpenBtn" type="button" class="btn w-full bg-black hover:bg-gold text-white text-sm font-bold uppercase tracking-wide py-3.5">Checkout</button>
+  </div>
+</aside>
+
+<!-- ============ CHECKOUT MODAL ============ -->
+<div id="checkoutOverlay" class="hidden fixed inset-0 bg-black/40 z-[60] items-center justify-center px-4">
+  <div class="bg-white w-full max-w-md max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative">
+    <button id="checkoutCloseBtn" type="button" aria-label="Close checkout" class="absolute top-4 right-4 text-2xl leading-none hover:opacity-60">&times;</button>
+
+    <div id="checkoutFormStep">
+      <h2 class="font-extrabold uppercase tracking-tight text-lg mb-1">Checkout</h2>
+      <p class="text-sm text-black/60 mb-6">Pay instantly with M-Pesa.</p>
+      <form id="checkoutForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1" for="coName">Full name</label>
+          <input id="coName" type="text" required class="field-input">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1" for="coPhone">M-Pesa phone number</label>
+          <input id="coPhone" type="tel" required placeholder="0712 345 678" class="field-input">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1" for="coEmail">Email (optional)</label>
+          <input id="coEmail" type="email" class="field-input">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1" for="coAddress">Delivery address</label>
+          <input id="coAddress" type="text" required class="field-input">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1" for="coNotes">Notes (optional)</label>
+          <input id="coNotes" type="text" class="field-input">
+        </div>
+        <p id="checkoutError" class="hidden text-sale text-sm"></p>
+        <div class="flex items-center justify-between text-sm font-bold uppercase tracking-wide pt-2">
+          <span>Total</span>
+          <span id="checkoutTotal">KSh0</span>
+        </div>
+        <button type="submit" id="checkoutSubmitBtn" class="btn w-full bg-black hover:bg-gold text-white text-sm font-bold uppercase tracking-wide py-3.5">Pay with M-Pesa</button>
+      </form>
+    </div>
+
+    <div id="checkoutWaitStep" class="hidden text-center py-10">
+      <h2 class="font-extrabold uppercase tracking-tight text-lg mb-3">Check your phone</h2>
+      <p class="text-sm text-black/60 mb-6">Enter your M-Pesa PIN on the prompt sent to <span id="waitPhone" class="font-semibold"></span> to complete payment.</p>
+      <div class="mx-auto w-8 h-8 border-2 border-black/20 border-t-black rounded-full animate-spin"></div>
+    </div>
+
+    <div id="checkoutSuccessStep" class="hidden text-center py-10">
+      <h2 class="font-extrabold uppercase tracking-tight text-lg mb-3">Payment received</h2>
+      <p class="text-sm text-black/60 mb-6">Thanks — your order is confirmed. We'll be in touch about delivery.</p>
+      <button id="checkoutDoneBtn" type="button" class="btn bg-black hover:bg-gold text-white text-sm font-bold uppercase tracking-wide px-8 py-3">Done</button>
+    </div>
+
+    <div id="checkoutFailedStep" class="hidden text-center py-10">
+      <h2 class="font-extrabold uppercase tracking-tight text-lg mb-3">Payment didn't go through</h2>
+      <p id="checkoutFailedMessage" class="text-sm text-black/60 mb-6">You can try again.</p>
+      <button id="checkoutRetryBtn" type="button" class="btn bg-black hover:bg-gold text-white text-sm font-bold uppercase tracking-wide px-8 py-3">Try again</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .field-input {
+    border: 1px solid #D9D9D9;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    width: 100%;
+  }
+  .field-input:focus { border-color: #000; outline: none; }
+  #checkoutOverlay:not(.hidden) { display: flex; }
+</style>
+
+<script>
+  const menuBtn = document.getElementById('menuBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  menuBtn.addEventListener('click', () => {
+    const isOpen = !mobileMenu.classList.contains('hidden');
+    mobileMenu.classList.toggle('hidden');
+    menuBtn.setAttribute('aria-expanded', String(!isOpen));
+  });
+
+  function scrollCarousel(id, dir) {
+    const el = document.getElementById(id);
+    const card = el.querySelector('article');
+    const amount = card ? card.getBoundingClientRect().width * 2 : 300;
+    el.scrollBy({ left: dir * amount, behavior: 'smooth' });
+  }
+
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+    revealEls.forEach(el => io.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add('is-visible'));
+  }
+
+  // ---------- Product rendering (Supabase) ----------
+  const SUPABASE_CONFIGURED = window.SUPABASE_URL && !window.SUPABASE_URL.includes('YOUR-PROJECT-REF');
+  const sb = SUPABASE_CONFIGURED ? window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY) : null;
+
+  const SECTION_TO_CAROUSEL = {
+    'originals': 'carousel-originals',
+    'just-landed': 'carousel-landed',
+    'build-your-own': 'carousel-build',
+    'essentials': 'carousel-essentials',
+  };
+
+  function formatPrice(n) {
+    return 'KSh' + Number(n).toLocaleString();
+  }
+
+  function buildProductCard(product) {
+    const article = document.createElement('article');
+    article.className = 'product-card w-[45%] sm:w-[30%] lg:w-[15%] px-px';
+
+    const colors = product.colors || [];
+    const dotsHtml = colors.slice(0, 3).map((c, i) =>
+      `<span class="swatch-dot${i === 0 ? ' is-active' : ''}" style="background:${c}"></span>`
+    ).join('');
+    const extraCount = colors.length > 3 ? colors.length - 3 : 0;
+
+    const priceHtml = product.sale_price
+      ? `<span class="text-sale font-semibold">${formatPrice(product.sale_price)}</span> <span class="text-black/40 line-through ml-1">${formatPrice(product.price)}</span>`
+      : formatPrice(product.price);
+
+    const badgeHtml = product.badge
+      ? `<span class="absolute top-2 left-2 z-10 bg-badge text-white text-[10px] font-bold uppercase tracking-wide px-2 py-1">${product.badge}</span>`
+      : '';
+
+    const discoverHtml = product.discover_url
+      ? `<a href="${product.discover_url}" class="discover-link inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] mt-3 border-b border-black pb-0.5">&rarr; Discover Collection</a>`
+      : '';
+
+    const imageUrl = product.image_url || `https://placehold.co/700x875/efefef/9a9a9a?text=${encodeURIComponent(product.name)}`;
+
+    article.innerHTML = `
+      <a href="#" class="block relative bg-swatch aspect-[4/5] overflow-hidden">
+        ${badgeHtml}
+        <img src="${imageUrl}" alt="${product.name}" class="product-img w-full h-full object-cover">
+        <button type="button" aria-label="Add ${product.name} to cart" class="add-btn absolute bottom-3 right-3 w-8 h-8 flex items-center justify-center bg-white text-2xl leading-none rounded-full shadow">+</button>
+      </a>
+      <div class="pt-3 px-1">
+        ${colors.length ? `<div class="flex items-center gap-1.5 mb-2">${dotsHtml}${extraCount ? `<span class="text-xs ml-1">+${extraCount}</span>` : ''}</div>` : ''}
+        <h3 class="font-bold text-sm uppercase">${product.name}</h3>
+        <p class="text-sm">${priceHtml}</p>
+        ${discoverHtml}
+      </div>
+    `;
+    const addBtn = article.querySelector('.add-btn');
+    addBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      addToCart(product);
+    });
+    return article;
+  }
+
+  async function renderSection(section, containerId) {
+    const container = document.getElementById(containerId);
+    if (!container || !sb) return;
+
+    const { data, error } = await sb
+      .from('products')
+      .select('*')
+      .eq('section', section)
+      .eq('is_active', true)
+      .order('sort_order', { ascending: true });
+
+    if (error || !data || data.length === 0) return;
+
+    container.innerHTML = '';
+    data.forEach(product => container.appendChild(buildProductCard(product)));
+  }
+
+  Object.entries(SECTION_TO_CAROUSEL).forEach(([section, containerId]) => renderSection(section, containerId));
+
+  // ---------- Cart ----------
+  const CART_KEY = 'topa_cart';
+
+  function getCart() {
+    try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; }
+    catch { return []; }
+  }
+  function saveCart(cart) {
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    renderCart();
+  }
+  function addToCart(product) {
+    const cart = getCart();
+    const existing = cart.find(i => i.product_id === product.id);
+    if (existing) {
+      existing.quantity += 1;
+    } else {
+      cart.push({
+        product_id: product.id,
+        product_name: product.name,
+        unit_price: product.sale_price || product.price,
+        quantity: 1,
+        image_url: product.image_url || null,
+      });
+    }
+    saveCart(cart);
+    openCart();
+  }
+  function updateQty(productId, delta) {
+    const cart = getCart();
+    const item = cart.find(i => i.product_id === productId);
+    if (!item) return;
+    item.quantity += delta;
+    saveCart(item.quantity <= 0 ? cart.filter(i => i.product_id !== productId) : cart);
+  }
+  function removeFromCart(productId) {
+    saveCart(getCart().filter(i => i.product_id !== productId));
+  }
+  function cartSubtotal(cart) {
+    return cart.reduce((sum, i) => sum + i.unit_price * i.quantity, 0);
+  }
+
+  const cartOverlay = document.getElementById('cartOverlay');
+  const cartDrawer = document.getElementById('cartDrawer');
+  const cartItemsEl = document.getElementById('cartItems');
+  const cartEmptyEl = document.getElementById('cartEmpty');
+  const cartFooterEl = document.getElementById('cartFooter');
+  const cartSubtotalEl = document.getElementById('cartSubtotal');
+  const cartCountEl = document.getElementById('cartCount');
+
+  function openCart() {
+    cartOverlay.classList.remove('hidden');
+    cartDrawer.classList.remove('translate-x-full');
+  }
+  function closeCart() {
+    cartOverlay.classList.add('hidden');
+    cartDrawer.classList.add('translate-x-full');
+  }
+
+  function renderCartItemRow(item) {
+    const row = document.createElement('div');
+    row.className = 'flex gap-4 py-4 border-b border-line';
+    const img = item.image_url || `https://placehold.co/200x250/efefef/9a9a9a?text=${encodeURIComponent(item.product_name)}`;
+    row.innerHTML = `
+      <div class="w-16 h-20 bg-swatch shrink-0 overflow-hidden">
+        <img src="${img}" alt="" class="w-full h-full object-cover">
+      </div>
+      <div class="flex-1">
+        <h3 class="font-bold text-sm uppercase">${item.product_name}</h3>
+        <p class="text-sm mb-2">${formatPrice(item.unit_price)}</p>
+        <div class="flex items-center gap-3">
+          <button type="button" class="qty-dec w-6 h-6 border border-line flex items-center justify-center text-sm">-</button>
+          <span class="text-sm w-4 text-center">${item.quantity}</span>
+          <button type="button" class="qty-inc w-6 h-6 border border-line flex items-center justify-center text-sm">+</button>
+          <button type="button" class="remove-item ml-auto text-xs text-sale uppercase font-bold">Remove</button>
+        </div>
+      </div>
+    `;
+    row.querySelector('.qty-dec').addEventListener('click', () => updateQty(item.product_id, -1));
+    row.querySelector('.qty-inc').addEventListener('click', () => updateQty(item.product_id, 1));
+    row.querySelector('.remove-item').addEventListener('click', () => removeFromCart(item.product_id));
+    return row;
+  }
+
+  function renderCart() {
+    const cart = getCart();
+    const count = cart.reduce((sum, i) => sum + i.quantity, 0);
+    cartCountEl.textContent = String(count);
+    cartCountEl.classList.toggle('hidden', count === 0);
+
+    cartItemsEl.innerHTML = '';
+    if (cart.length === 0) {
+      cartEmptyEl.classList.remove('hidden');
+      cartEmptyEl.classList.add('flex');
+      cartFooterEl.classList.add('hidden');
+      return;
+    }
+    cartEmptyEl.classList.add('hidden');
+    cartEmptyEl.classList.remove('flex');
+    cartFooterEl.classList.remove('hidden');
+    cart.forEach(item => cartItemsEl.appendChild(renderCartItemRow(item)));
+    cartSubtotalEl.textContent = formatPrice(cartSubtotal(cart));
+  }
+
+  document.getElementById('cartBtn').addEventListener('click', openCart);
+  document.getElementById('cartCloseBtn').addEventListener('click', closeCart);
+  cartOverlay.addEventListener('click', closeCart);
+
+  renderCart();
+
+  // ---------- Checkout ----------
+  const FUNCTIONS_URL = SUPABASE_CONFIGURED ? `${window.SUPABASE_URL}/functions/v1` : null;
+
+  const checkoutOverlay = document.getElementById('checkoutOverlay');
+  const checkoutFormStep = document.getElementById('checkoutFormStep');
+  const checkoutWaitStep = document.getElementById('checkoutWaitStep');
+  const checkoutSuccessStep = document.getElementById('checkoutSuccessStep');
+  const checkoutFailedStep = document.getElementById('checkoutFailedStep');
+  const checkoutForm = document.getElementById('checkoutForm');
+  const checkoutError = document.getElementById('checkoutError');
+  const checkoutSubmitBtn = document.getElementById('checkoutSubmitBtn');
+  const checkoutTotalEl = document.getElementById('checkoutTotal');
+  const waitPhoneEl = document.getElementById('waitPhone');
+  const checkoutFailedMessage = document.getElementById('checkoutFailedMessage');
+
+  let pollTimer = null;
+
+  function showCheckoutStep(step) {
+    [checkoutFormStep, checkoutWaitStep, checkoutSuccessStep, checkoutFailedStep].forEach(el => el.classList.add('hidden'));
+    step.classList.remove('hidden');
+  }
+
+  function openCheckout() {
+    const cart = getCart();
+    if (cart.length === 0) return;
+    checkoutTotalEl.textContent = formatPrice(cartSubtotal(cart));
+    showCheckoutStep(checkoutFormStep);
+    checkoutError.classList.add('hidden');
+    checkoutOverlay.classList.remove('hidden');
+  }
+  function closeCheckout() {
+    checkoutOverlay.classList.add('hidden');
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  }
+
+  document.getElementById('checkoutOpenBtn').addEventListener('click', () => {
+    closeCart();
+    openCheckout();
+  });
+  document.getElementById('checkoutCloseBtn').addEventListener('click', closeCheckout);
+  document.getElementById('checkoutDoneBtn').addEventListener('click', closeCheckout);
+  document.getElementById('checkoutRetryBtn').addEventListener('click', () => {
+    showCheckoutStep(checkoutFormStep);
+  });
+
+  function pollOrderStatus(orderId, phoneDisplay) {
+    let elapsed = 0;
+    pollTimer = setInterval(async () => {
+      elapsed += 3000;
+      try {
+        const res = await fetch(`${FUNCTIONS_URL}/order-status?id=${orderId}`);
+        const data = await res.json();
+        if (data.payment_status === 'paid') {
+          clearInterval(pollTimer); pollTimer = null;
+          saveCart([]);
+          showCheckoutStep(checkoutSuccessStep);
+          return;
+        }
+        if (data.payment_status === 'failed') {
+          clearInterval(pollTimer); pollTimer = null;
+          checkoutFailedMessage.textContent = "Payment wasn't completed. You can try again.";
+          showCheckoutStep(checkoutFailedStep);
+          return;
+        }
+      } catch (_err) {
+        // network hiccup -- keep polling until the timeout below
+      }
+      if (elapsed >= 90000) {
+        clearInterval(pollTimer); pollTimer = null;
+        checkoutFailedMessage.textContent = "We didn't hear back in time. Check your phone, or try again.";
+        showCheckoutStep(checkoutFailedStep);
+      }
+    }, 3000);
+  }
+
+  checkoutForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    checkoutError.classList.add('hidden');
+
+    if (!FUNCTIONS_URL) {
+      checkoutError.textContent = 'Store is not fully set up yet — please try again later.';
+      checkoutError.classList.remove('hidden');
+      return;
+    }
+
+    const cart = getCart();
+    if (cart.length === 0) return;
+
+    const name = document.getElementById('coName').value.trim();
+    const phone = document.getElementById('coPhone').value.trim();
+    const email = document.getElementById('coEmail').value.trim();
+    const address = document.getElementById('coAddress').value.trim();
+    const notes = document.getElementById('coNotes').value.trim();
+
+    checkoutSubmitBtn.disabled = true;
+    checkoutSubmitBtn.textContent = 'Sending prompt…';
+
+    try {
+      const res = await fetch(`${FUNCTIONS_URL}/create-order`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name, phone, email, address, notes,
+          items: cart.map(i => ({
+            product_id: i.product_id,
+            product_name: i.product_name,
+            unit_price: i.unit_price,
+            quantity: i.quantity,
+          })),
+          subtotal: cartSubtotal(cart),
+          total: cartSubtotal(cart),
+        }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        checkoutError.textContent = data.error || "Couldn't start payment — try again.";
+        checkoutError.classList.remove('hidden');
+        return;
+      }
+
+      waitPhoneEl.textContent = phone;
+      showCheckoutStep(checkoutWaitStep);
+      pollOrderStatus(data.orderId, phone);
+    } catch (err) {
+      checkoutError.textContent = "Couldn't reach the server — check your connection and try again.";
+      checkoutError.classList.remove('hidden');
+    } finally {
+      checkoutSubmitBtn.disabled = false;
+      checkoutSubmitBtn.textContent = 'Pay with M-Pesa';
+    }
+  });
+</script>
+
+</body>
+</html>
